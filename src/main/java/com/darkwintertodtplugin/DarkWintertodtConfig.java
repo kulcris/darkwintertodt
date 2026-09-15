@@ -9,6 +9,16 @@ import net.runelite.client.config.Range;
 public interface DarkWintertodtConfig extends Config
 {
 	@ConfigItem(
+		keyName = "godWarsDungeon",
+		name = "God Wars Dungeon",
+		description = "Enable darkening in the God Wars Dungeon"
+	)
+	default boolean godWarsDungeon()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "darknessStrength",
 		name = "Darkness Strength",
 		description = "How strongly to darken Wintertodt terrain and ground object colors"

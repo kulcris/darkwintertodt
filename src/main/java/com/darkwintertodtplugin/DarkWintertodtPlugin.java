@@ -2,8 +2,8 @@ package com.darkwintertodtplugin;
 
 import com.google.inject.Provides;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.Set;
 import javax.inject.Inject;
 import net.runelite.api.Client;
@@ -27,8 +27,8 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
 @PluginDescriptor(
-	name = "Dark Wintertodt",
-	description = "Darkens Wintertodt terrain and ground object colors",
+	name = "Dark Wintertodt & GWD",
+	description = "Darkens Wintertodt and God Wars Dungeon ground and wall colors",
 	tags = {"visuals", "graphics", "recolor"}
 )
 public class DarkWintertodtPlugin extends Plugin
@@ -42,6 +42,14 @@ public class DarkWintertodtPlugin extends Plugin
 	private static final int HSL_LIGHTNESS_MASK = 0x7F;
 	private static final int HSL_HIDDEN_COLOR = 12345678;
 	private static final Set<Integer> WINTERTODT_REGION_IDS = Set.of(6461, 6462);
+	private static final Set<Integer> GOD_WARS_DUNGEON_REGION_IDS = Set.of(
+		11345,
+		11346,
+		11347,
+		11601,
+		11602,
+		11603
+	);
 	private static final Set<Integer> TARGET_OBJECT_IDS = Set.of(
 		24720,
 		29279,
@@ -58,7 +66,41 @@ public class DarkWintertodtPlugin extends Plugin
 		29297,
 		29298,
 		29322,
-		29323
+		29323,
+		26423,
+		26424,
+		26425,
+        26469,
+        26470,
+        26471,
+        26472,
+        26473,
+        26474,
+        26475,
+        26476,
+        26477,
+        26481,
+        26482,
+        26355,
+        26486,
+        26350,
+        26361,
+        26362,
+        26360,
+		26485,
+        26359,
+        26351,
+        26480,
+		26484,
+		26483,
+		26341,
+		26399,
+		26320,
+		26384,
+		26385,
+		26386,
+		26387,
+		26388
 	);
 
 	@Inject
@@ -73,20 +115,19 @@ public class DarkWintertodtPlugin extends Plugin
 	private final int[] remappedHsl = new int[MAX_HSL + 1];
 	private final Set<Renderable> processedRenderables = Collections.newSetFromMap(new IdentityHashMap<>());
 	private final Set<Model> processedModels = Collections.newSetFromMap(new IdentityHashMap<>());
-	private final Map<Model, ModelSnapshot> modelSnapshots = new IdentityHashMap<>();
 	private int nextReloadTick = NEXT_REFRESH_UNSET;
 
 	@Override
 	protected void startUp()
 	{
 		updateColorMap();
-		triggerMapReload(false);
+		triggerMapReload();
 	}
 
 	@Override
 	protected void shutDown()
 	{
-		triggerMapReload(true);
+		triggerMapReload();
 	}
 
 	@Subscribe
@@ -113,7 +154,7 @@ public class DarkWintertodtPlugin extends Plugin
 	{
 		if (nextReloadTick != NEXT_REFRESH_UNSET && client.getTickCount() >= nextReloadTick)
 		{
-			triggerMapReload(true);
+			triggerMapReload();
 			nextReloadTick = NEXT_REFRESH_UNSET;
 		}
 	}
@@ -124,15 +165,10 @@ public class DarkWintertodtPlugin extends Plugin
 		return configManager.getConfig(DarkWintertodtConfig.class);
 	}
 
-	private void triggerMapReload(boolean restoreSnapshotsFirst)
+	private void triggerMapReload()
 	{
 		clientThread.invokeLater(() ->
 		{
-			if (restoreSnapshotsFirst)
-			{
-				// Some scene models persist across reloads, so restore them before forcing a rebuild.
-				restoreSnapshots();
-			}
 			if (client.getGameState() == GameState.LOGGED_IN)
 			{
 				client.setGameState(GameState.LOADING);
@@ -161,7 +197,7 @@ public class DarkWintertodtPlugin extends Plugin
 						continue;
 					}
 
-					recolorTile(tile);
+						recolorTile(tile);
 				}
 			}
 		}
@@ -174,14 +210,26 @@ public class DarkWintertodtPlugin extends Plugin
 			return false;
 		}
 
-		WorldPoint worldPoint = WorldPoint.fromLocalInstance(scene, tile.getLocalLocation(), tile.getPlane());
+		WorldPoint worldPoint = scene.isInstance()
+			? WorldPoint.fromLocalInstance(scene, tile.getLocalLocation(), tile.getPlane())
+			: WorldPoint.fromLocal(
+				scene,
+				tile.getLocalLocation().getX(),
+				tile.getLocalLocation().getY(),
+				tile.getPlane()
+			);
 		if (worldPoint == null)
 		{
 			return false;
 		}
 
-		int regionId = worldPoint.getRegionID();
-		return WINTERTODT_REGION_IDS.contains(regionId);
+		return isSupportedRegion(worldPoint.getRegionID());
+	}
+
+	private boolean isSupportedRegion(int regionId)
+	{
+		return WINTERTODT_REGION_IDS.contains(regionId)
+			|| (config.godWarsDungeon() && GOD_WARS_DUNGEON_REGION_IDS.contains(regionId));
 	}
 
 	private void recolorTile(Tile tile)
@@ -191,13 +239,13 @@ public class DarkWintertodtPlugin extends Plugin
 		{
 			recolorTilePaint(current.getSceneTilePaint());
 			recolorTileModel(current.getSceneTileModel());
+		recolorGroundObject(current.getGroundObject());
 			recolorGameObjects(current.getGameObjects());
 			recolorTargetObject(
 				current.getDecorativeObject() != null ? current.getDecorativeObject().getId() : -1,
 				current.getDecorativeObject() != null ? current.getDecorativeObject().getRenderable() : null,
 				current.getDecorativeObject() != null ? current.getDecorativeObject().getRenderable2() : null
 			);
-			recolorGroundObject(current.getGroundObject());
 			recolorTargetObject(
 				current.getWallObject() != null ? current.getWallObject().getId() : -1,
 				current.getWallObject() != null ? current.getWallObject().getRenderable1() : null,
@@ -234,7 +282,7 @@ public class DarkWintertodtPlugin extends Plugin
 
 	private void recolorGroundObject(GroundObject groundObject)
 	{
-		recolorRenderable(groundObject == null ? null : groundObject.getRenderable(), false);
+		recolorRenderable(groundObject == null ? null : groundObject.getRenderable());
 	}
 
 	private void recolorGameObjects(GameObject[] gameObjects)
@@ -246,24 +294,33 @@ public class DarkWintertodtPlugin extends Plugin
 
 		for (GameObject gameObject : gameObjects)
 		{
-			recolorTargetObject(gameObject == null ? -1 : gameObject.getId(), gameObject == null ? null : gameObject.getRenderable());
+			recolorTargetObject(gameObject == null ? -1 : gameObject.getId(),
+				gameObject == null ? null : gameObject.getRenderable());
 		}
 	}
 
-	private void recolorTargetObject(int objectId, Renderable... renderables)
+	private void recolorTargetObject(int objectId, Renderable renderable)
 	{
-		if (!TARGET_OBJECT_IDS.contains(objectId) || renderables == null)
+		if (!TARGET_OBJECT_IDS.contains(objectId) || renderable == null)
 		{
 			return;
 		}
 
-		for (Renderable renderable : renderables)
-		{
-			recolorRenderable(renderable, true);
-		}
+		recolorRenderable(renderable);
 	}
 
-	private void recolorRenderable(Renderable renderable, boolean snapshotModel)
+	private void recolorTargetObject(int objectId, Renderable renderable1, Renderable renderable2)
+	{
+		if (!TARGET_OBJECT_IDS.contains(objectId))
+		{
+			return;
+		}
+
+		recolorRenderable(renderable1);
+		recolorRenderable(renderable2);
+	}
+
+	private void recolorRenderable(Renderable renderable)
 	{
 		if (renderable == null || !processedRenderables.add(renderable))
 		{
@@ -276,16 +333,11 @@ public class DarkWintertodtPlugin extends Plugin
 			return;
 		}
 
-		recolorModel(model, snapshotModel);
+		recolorModel(model);
 	}
 
-	private void recolorModel(Model model, boolean snapshotModel)
+	private void recolorModel(Model model)
 	{
-		if (snapshotModel)
-		{
-			// Snapshot target-ID structural models so reload cleanup works.
-			modelSnapshots.computeIfAbsent(model, ModelSnapshot::new);
-		}
 		adjustColors(model.getFaceColors1(), null);
 		adjustColors(model.getFaceColors2(), null);
 		adjustColors(model.getFaceColors3(), null);
@@ -362,49 +414,4 @@ public class DarkWintertodtPlugin extends Plugin
 		return (hue << HSL_HUE_SHIFT) | (saturation << HSL_SATURATION_SHIFT) | newLightness;
 	}
 
-	private void restoreSnapshots()
-	{
-		modelSnapshots.forEach((model, snapshot) -> snapshot.restore(model));
-		modelSnapshots.clear();
-	}
-
-	private static void restoreArray(int[] target, int[] source)
-	{
-		if (target != null && source != null && target.length == source.length)
-		{
-			System.arraycopy(source, 0, target, 0, source.length);
-		}
-	}
-
-	private static void restoreArray(short[] target, short[] source)
-	{
-		if (target != null && source != null && target.length == source.length)
-		{
-			System.arraycopy(source, 0, target, 0, source.length);
-		}
-	}
-
-	private static final class ModelSnapshot
-	{
-		private final int[] faceColors1;
-		private final int[] faceColors2;
-		private final int[] faceColors3;
-		private final short[] unlitFaceColors;
-
-		private ModelSnapshot(Model model)
-		{
-			faceColors1 = model.getFaceColors1() == null ? null : model.getFaceColors1().clone();
-			faceColors2 = model.getFaceColors2() == null ? null : model.getFaceColors2().clone();
-			faceColors3 = model.getFaceColors3() == null ? null : model.getFaceColors3().clone();
-			unlitFaceColors = model.getUnlitFaceColors() == null ? null : model.getUnlitFaceColors().clone();
-		}
-
-		private void restore(Model model)
-		{
-			restoreArray(model.getFaceColors1(), faceColors1);
-			restoreArray(model.getFaceColors2(), faceColors2);
-			restoreArray(model.getFaceColors3(), faceColors3);
-			restoreArray(model.getUnlitFaceColors(), unlitFaceColors);
-		}
-	}
 }
