@@ -22,6 +22,6 @@ It darkens supported terrain, walls, ground objects, and structures so these are
 
 - Wintertodt darkening is enabled by default; God Wars Dungeon and Vardorvis darkening are optional
 - The effect is visual only
-- This plugin is not compatible with 117 HD 
+- This plugin is not fully compatible with 117 HD and may result in visual issues
 
 <img width="1118" height="654" alt="2026-05-29_11-41-34" src="https://github.com/user-attachments/assets/b905437e-c210-46f6-b069-c5c5805bcc25" />
