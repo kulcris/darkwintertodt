@@ -19,6 +19,16 @@ public interface DarkWintertodtConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "vardorvis",
+		name = "Vardorvis",
+		description = "Enable darkening in the Vardorvis fight area"
+	)
+	default boolean vardorvis()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "darknessStrength",
 		name = "Darkness Strength",
 		description = "How strongly to darken Wintertodt terrain and ground object colors"

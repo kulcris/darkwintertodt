@@ -50,6 +50,7 @@ public class DarkWintertodtPlugin extends Plugin
 		11602,
 		11603
 	);
+	private static final Set<Integer> VARDORVIS_REGION_IDS = Set.of(4405);
 	private static final Set<Integer> TARGET_OBJECT_IDS = Set.of(
 		24720,
 		29279,
@@ -229,7 +230,8 @@ public class DarkWintertodtPlugin extends Plugin
 	private boolean isSupportedRegion(int regionId)
 	{
 		return WINTERTODT_REGION_IDS.contains(regionId)
-			|| (config.godWarsDungeon() && GOD_WARS_DUNGEON_REGION_IDS.contains(regionId));
+			|| (config.godWarsDungeon() && GOD_WARS_DUNGEON_REGION_IDS.contains(regionId))
+			|| (config.vardorvis() && VARDORVIS_REGION_IDS.contains(regionId));
 	}
 
 	private void recolorTile(Tile tile)
