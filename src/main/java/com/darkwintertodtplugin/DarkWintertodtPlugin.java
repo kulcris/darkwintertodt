@@ -27,8 +27,8 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
 @PluginDescriptor(
-	name = "Dark Wintertodt & GWD",
-	description = "Darkens Wintertodt and God Wars Dungeon ground and wall colors",
+	name = "Dark Wintertodt and other Winter areas",
+	description = "Darkens selected winter combat areas and their ground and wall colors",
 	tags = {"visuals", "graphics", "recolor"}
 )
 public class DarkWintertodtPlugin extends Plugin
@@ -51,6 +51,7 @@ public class DarkWintertodtPlugin extends Plugin
 		11603
 	);
 	private static final Set<Integer> VARDORVIS_REGION_IDS = Set.of(4405);
+	private static final Set<Integer> VORKATH_REGION_IDS = Set.of(9023);
 	private static final Set<Integer> TARGET_OBJECT_IDS = Set.of(
 		24720,
 		29279,
@@ -231,7 +232,8 @@ public class DarkWintertodtPlugin extends Plugin
 	{
 		return WINTERTODT_REGION_IDS.contains(regionId)
 			|| (config.godWarsDungeon() && GOD_WARS_DUNGEON_REGION_IDS.contains(regionId))
-			|| (config.vardorvis() && VARDORVIS_REGION_IDS.contains(regionId));
+			|| (config.vardorvis() && VARDORVIS_REGION_IDS.contains(regionId))
+			|| (config.vorkath() && VORKATH_REGION_IDS.contains(regionId));
 	}
 
 	private void recolorTile(Tile tile)

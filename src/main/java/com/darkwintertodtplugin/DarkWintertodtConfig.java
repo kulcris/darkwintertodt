@@ -29,6 +29,16 @@ public interface DarkWintertodtConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "vorkath",
+		name = "Vorkath",
+		description = "Enable darkening in the Vorkath fight area"
+	)
+	default boolean vorkath()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "darknessStrength",
 		name = "Darkness Strength",
 		description = "How strongly to darken Wintertodt terrain and ground object colors"

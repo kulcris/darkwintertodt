@@ -1,6 +1,6 @@
-# Dark Wintertodt & GWD
+# Dark Wintertodt and other Winter areas
 
-Dark Wintertodt & GWD is a RuneLite plugin that reduces brightness in selected combat areas.
+Dark Wintertodt and other Winter areas is a RuneLite plugin that reduces brightness in selected combat areas.
 
 It darkens supported terrain, walls, ground objects, and structures so these areas are easier on the eyes.
 
@@ -9,6 +9,7 @@ It darkens supported terrain, walls, ground objects, and structures so these are
 - Darkens the Wintertodt arena while you are inside the Wintertodt regions
 - Optionally darkens the God Wars Dungeon
 - Optionally darkens the Vardorvis fight area
+- Optionally darkens the Vorkath fight area
 - Applies to the main floor, raised floor sections, walls, and ceiling/roof structures used in the arena
 - Turns off automatically when you leave the supported area
 
@@ -17,6 +18,7 @@ It darkens supported terrain, walls, ground objects, and structures so these are
 - `Darkness Strength`: Controls how strong the darkening effect is
 - `God Wars Dungeon`: Enables darkening in the God Wars Dungeon
 - `Vardorvis`: Enables darkening in the Vardorvis fight area
+- `Vorkath`: Enables darkening in the Vorkath fight area
 
 ## Notes
 
